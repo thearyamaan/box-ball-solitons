@@ -52,6 +52,27 @@ def count_solitons(row):
     return sum(a == 1 and b == 0 for a, b in zip(row, row[1:]))
 
 
+def soliton_sizes(row):
+    """Return the size of every soliton in the row, biggest first, without moving a ball.
+
+    Each round removes every ball that has an empty box straight after it,
+    together with that box, and closes the row up. The number of pairs removed
+    in round k is the number of solitons of size k or more.
+    """
+    row = np.asarray(row, dtype=np.int8)
+    removed = []  # how many pairs each round takes out
+    while row.any():
+        row = np.append(row, 0)  # the box past the end is empty, so a last ball has a pair
+        ball = np.flatnonzero((row[:-1] == 1) & (row[1:] == 0))
+        removed.append(len(ball))
+        row = np.delete(row, np.concatenate((ball, ball + 1)))
+    sizes = []
+    for size in range(len(removed), 0, -1):
+        # This round's pairs include one for each bigger soliton, which is already listed.
+        sizes += [size] * (removed[size - 1] - len(sizes))
+    return sizes
+
+
 def group_sizes(row):
     """Return the sizes of the groups of touching balls, from left to right.
 
@@ -73,7 +94,44 @@ def random_row(n, p, rng):
     return (rng.random(n) < p).astype(np.int8)
 
 
+def linked_row(n, a, b, rng):
+    """Return n boxes where the chance of a ball depends on the box before.
+
+    It is a straight after a ball and b straight after an empty box, so the
+    share of balls is b / (1 - a + b). When a is bigger than b, balls clump.
+
+    A run of balls goes on with chance a each time, and a run of empty boxes
+    with chance 1 - b, so the run lengths are geometric. Drawing whole runs
+    gives the same rows as drawing box by box, but much faster.
+    """
+    ball_first = rng.random() < b / (1 - a + b)
+    is_ball = np.arange(n) % 2 == (0 if ball_first else 1)  # runs take turns
+    lengths = np.where(is_ball, rng.geometric(1 - a, n), rng.geometric(b, n))
+    needed = np.searchsorted(np.cumsum(lengths), n) + 1  # enough runs to fill n boxes
+    return np.repeat(is_ball[:needed], lengths[:needed])[:n].astype(np.int8)
+
+
 def average_longest(n, p, repeats, rng):
     """Return the average longest soliton over many random rows, and its standard error."""
     longest = [longest_soliton(random_row(n, p, rng)) for _ in range(repeats)]
     return np.mean(longest), np.std(longest, ddof=1) / np.sqrt(repeats)
+
+
+def expected_counts(p, largest=50):
+    """Return how many solitons of size 1, 2, ..., largest to expect per box.
+
+    This is Ferrari and Gabrielli's formula for boxes filled independently with
+    chance p, which must be below 50%. Position 0 of the answer is size 1.
+    """
+    if not 0 < p < 0.5:
+        raise ValueError("the formula needs p between 0 and 50%")
+    size = np.arange(1, largest + 1)
+    q = np.zeros(largest)
+    for k in size:  # from the smallest size up
+        smaller = size[: k - 1]
+        q[k - 1] = (p * (1 - p)) ** k / np.prod((1 - q[: k - 1]) ** (2 * (k - smaller)))
+    counts = np.zeros(largest)
+    for k in size[::-1]:  # from the largest size down
+        room = 1 - 2 * p + np.sum(2 * (size[k:] - k) * counts[k:])
+        counts[k - 1] = q[k - 1] / (1 - q[k - 1]) * room
+    return counts
