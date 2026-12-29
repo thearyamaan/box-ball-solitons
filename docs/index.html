@@ -222,7 +222,7 @@ footer a { display: inline-block; padding-block: 12px; }
     <h1>Drop balls into boxes at random. How long is the longest soliton?</h1>
     <p class="lede">A soliton is a group of balls that travels together and keeps its size, even after it crashes into another group.</p>
   </div>
-  <p class="score"><b id="heroNum">0</b><span>balls in the longest soliton of this row</span></p>
+  <p class="score"><b id="heroNum">0</b><span><span id="heroWord">balls</span> in the longest soliton of this row</span></p>
   <canvas id="hero" role="img" aria-label="Boxes and balls"></canvas>
   <div class="play">
     <label class="slider"><span>Chance of a ball <output id="heroPout">35%</output></span>
@@ -588,8 +588,10 @@ function heroUpdate(animate) {
   const most = longest(hero.row);
   $("heroPout").textContent = $("heroP").value + "%";
   $("heroNum").textContent = most;
+  const balls = (k) => k === 1 ? "ball" : "balls";
+  $("heroWord").textContent = balls(most);
   $("hero").setAttribute("aria-label",
-    `${hero.n} boxes filled by chance, holding ${hero.lines[0].at.length} balls, followed for ${hero.steps} steps. The groups spread out to the right as they move. The longest soliton has ${most} balls.`);
+    `${hero.n} boxes filled by chance, holding ${hero.lines[0].at.length} ${balls(hero.lines[0].at.length)}, followed for ${hero.steps} steps. The groups spread out to the right as they move. The longest soliton has ${most} ${balls(most)}.`);
   cancelAnimationFrame(hero.frame);
   const draw = time => drawLines($("hero"), hero.lines, hero.cell, hero.cols, time, 0);
   if (!animate || calm.matches) return draw(hero.steps);
