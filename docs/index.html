@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How long is the longest soliton?</title>
+<meta name="description" content="Drop balls into boxes at random, walk along the row, and watch groups of balls crash and come out unchanged. An interactive look at the box-ball system.">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#FFC629">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23FFC629'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%2314110B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: only light;
+  --page: #FFC629;
+  --ink: #14110B;
+  --box: #F0B21A;
+  --white: #FFFFFF;
+  --blue: #1F5FE0;
+  --red: #D0243A;
+  --title: "Dela Gothic One", "Arial Black", sans-serif;
+  --text: "Figtree", "Helvetica Neue", Arial, sans-serif;
+  --gutter: clamp(20px, 5vw, 80px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--page); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 400 clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem)/1.5 var(--text);
+}
+h1, h2, h3, p, ul, figure { margin: 0; }
+h1, h2, h3 { font-family: var(--title); font-weight: 400; line-height: 1.08; text-wrap: balance; }
+h1 { font-size: clamp(1.95rem, 1.1rem + 3vw, 3.9rem); }
+h2 { font-size: clamp(1.95rem, 1.2rem + 3vw, 4rem); max-width: 17ch; }
+h3 { font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.8rem); margin-bottom: 0.6em; }
+p { max-width: 58ch; text-wrap: pretty; }
+p + p { margin-top: 0.8em; }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 4px; }
+canvas, svg { display: block; }
+.nowrap { white-space: nowrap; }
+.wrap { width: min(1240px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+section { padding-block: clamp(76px, 10vw, 156px) 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
+
+/* Buttons and sliders */
+.btn {
+  min-height: 52px; padding: 0 1.35em; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--ink); color: var(--page); font: 700 1.0625rem/1 var(--text);
+  transition: transform 0.12s ease-out;
+}
+.btn.soft { background: var(--box); color: var(--ink); }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(2px) scale(0.98); }
+.btn[aria-disabled="true"] { opacity: 0.45; cursor: default; transform: none; }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.slider { display: block; }
+.slider span { display: flex; justify-content: space-between; gap: 1em; font-weight: 700; }
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 48px; margin: 0;
+  background: transparent; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: var(--box); }
+input[type="range"]::-moz-range-track { height: 14px; border-radius: 7px; background: var(--box); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 34px; height: 34px; margin-top: -10px; border: 0; border-radius: 50%; background: var(--ink);
+}
+input[type="range"]::-moz-range-thumb { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--ink); }
+
+/* Opening */
+.opening {
+  display: grid; column-gap: clamp(24px, 4vw, 64px);
+  grid-template-columns: minmax(0, 1fr) auto; padding-top: clamp(20px, 3vw, 40px);
+}
+.opening > * { min-width: 0; }
+.opening .say { grid-column: 1; padding-left: var(--edge); }
+.opening .score { grid-column: 2; padding-right: var(--edge); align-self: end; }
+.opening canvas { grid-column: 1 / -1; width: 100%; margin-block: clamp(18px, 2vw, 28px); }
+.opening .play { grid-column: 1 / -1; padding-inline: var(--edge); }
+.opening { --edge: max(var(--gutter), (100vw - 1240px) / 2); }
+.lede { margin-top: 1em; max-width: 50ch; }
+.score { display: flex; align-items: center; gap: 16px; }
+.score b, .live b { font: 400 clamp(5rem, 11vw, 10rem)/0.82 var(--title); font-variant-numeric: tabular-nums; }
+.score span { max-width: 9.5em; font-weight: 700; line-height: 1.25; }
+.play { display: grid; gap: 14px clamp(24px, 4vw, 64px); grid-template-columns: minmax(220px, 1.1fr) auto minmax(0, 1.6fr); align-items: center; }
+.key { display: flex; flex-wrap: wrap; gap: 2px 20px; align-items: center; }
+.key p { flex-basis: 100%; font-weight: 700; }
+.key span { display: inline-flex; align-items: center; gap: 8px; }
+.key i, .dot { width: 22px; height: 22px; border-radius: 50%; display: inline-block; flex: none; }
+.reading { margin-top: clamp(28px, 4vw, 48px); }
+
+/* Heading beside text */
+.pair { display: grid; gap: 20px clamp(32px, 6vw, 96px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+
+/* Try the rule */
+.toy { margin-top: clamp(28px, 4vw, 56px); }
+.track { position: relative; padding-top: 96px; container-type: inline-size; }
+.boxes { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 0; }
+.boxes button {
+  position: relative; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; font: inherit;
+  height: max(48px, 5cqw);
+}
+.boxes button::before {
+  content: ""; position: absolute; left: 4%; right: 4%; top: 50%; aspect-ratio: 1; transform: translateY(-50%);
+  background: var(--box); border-radius: 9%; transition: transform 0.2s ease-out;
+}
+.boxes button.ghost { pointer-events: none; }
+.boxes button.ghost::before { transform: translateY(-50%) scale(0.28); }
+.boxes button:focus-visible { outline-offset: -2px; z-index: 1; }
+.boxes i {
+  position: relative; width: 74%; aspect-ratio: 1; border-radius: 50%; background: var(--c, #fff);
+  transition: transform 0.24s cubic-bezier(0.3, 1.3, 0.6, 1), opacity 0.16s linear, background-color 0.2s linear;
+}
+.boxes i.up { transform: translateY(-85%) scale(0.5); opacity: 0; }
+.boxes button:not([aria-disabled="true"]):hover::before { transform: translateY(-50%) scale(1.05); }
+.carrier {
+  position: absolute; left: 0; top: 0; width: 62px; margin-left: -31px; height: 88px; pointer-events: none;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  transition: transform 0.22s ease-out;
+}
+.carrier .held { display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 2px; width: 62px; margin-bottom: 3px; }
+.carrier .held i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); }
+.carrier b {
+  position: relative; width: 52px; height: 48px; display: grid; place-items: center; border-radius: 10px;
+  background: var(--ink); color: var(--page); font: 400 1.6rem/1 var(--title);
+}
+.carrier b::after {
+  content: ""; position: absolute; top: 100%; left: 50%; margin-left: -8px;
+  border: 8px solid transparent; border-top-color: var(--ink); border-bottom: 0;
+}
+.says { margin: 18px 0 20px; min-height: 3.1em; font-weight: 500; max-width: 62ch; }
+.says strong { font-weight: 700; }
+
+/* Crash */
+.crash canvas { width: 100%; margin-block: clamp(28px, 4vw, 48px) 22px; }
+.deck { display: grid; gap: 14px clamp(24px, 4vw, 56px); grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.deck output { font-weight: 700; }
+
+/* Shortcut */
+.hill { margin-top: clamp(28px, 4vw, 48px); }
+.under { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; margin-top: 22px; }
+svg text { font-family: var(--text); fill: var(--ink); }
+svg .t { font-family: var(--title); }
+
+/* Worlds */
+.worlds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(28px, 4vw, 64px); margin-top: clamp(28px, 4vw, 52px); }
+.worlds .rule { font-weight: 700; }
+.lab { display: grid; gap: 36px clamp(32px, 5vw, 80px); grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); margin-top: clamp(36px, 5vw, 72px); align-items: center; }
+.live { display: grid; gap: 14px; }
+.live h3 { margin-bottom: 0; }
+.live b { display: block; font-size: clamp(2.7rem, 4.6vw, 4.2rem); line-height: 1; min-height: 1em; margin: 6px 0 12px; }
+.note { margin-top: 12px; }
+
+/* Bars */
+.bars { display: grid; gap: 32px clamp(32px, 6vw, 96px); grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: clamp(28px, 4vw, 52px); }
+.bar { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) 4.6em; gap: 12px; align-items: center; min-height: 52px; font-weight: 700; }
+.bar i { display: block; height: 36px; border-radius: 6px; background: var(--ink); width: calc(var(--w) * 1%); }
+.bar span:last-child { font-family: var(--title); font-weight: 400; }
+.curve { display: grid; gap: 32px clamp(32px, 5vw, 80px); grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); margin-top: clamp(40px, 6vw, 88px); align-items: center; }
+.sum { margin: 0.9em 0; font: 400 clamp(1.15rem, 1rem + 0.8vw, 1.6rem)/1.35 var(--title); }
+.sizes { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 10px; }
+.sizes span { display: inline-flex; align-items: center; gap: 8px; }
+
+details { margin-top: 18px; }
+summary { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 4px 0 18px; font-size: 1rem; }
+caption { text-align: left; padding-bottom: 6px; }
+th, td { padding: 5px 0 5px clamp(9px, 1.6vw, 26px); text-align: right; white-space: nowrap; }
+th:first-child { padding-left: 0; text-align: left; }
+.wide td, .wide th { padding-left: clamp(9px, 1.2vw, 18px); }
+
+/* End */
+.end { display: grid; gap: 28px clamp(32px, 6vw, 96px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 28px; }
+.end ul { padding: 0; list-style: none; display: grid; gap: 6px; }
+.end li a { display: inline-block; padding-block: 8px; }
+footer { padding-block: clamp(72px, 9vw, 130px) clamp(40px, 5vw, 72px); }
+footer p:first-child { font: 400 clamp(1.7rem, 1rem + 3.4vw, 4rem)/1.05 var(--title); max-width: none; }
+footer a { display: inline-block; padding-block: 12px; }
+
+@media (max-width: 1000px) {
+  .opening .say, .opening .score { grid-column: 1 / -1; padding-inline: var(--edge); }
+  .opening .score { order: 3; margin-bottom: 14px; }
+  .opening canvas { order: 2; }
+  .opening .play { order: 4; }
+  .score b { font-size: 5.6rem; }
+  .play { grid-template-columns: minmax(0, 1fr) auto; }
+  .key { grid-column: 1 / -1; }
+  .lab, .curve { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .play, .pair, .worlds, .bars, .end, .deck { grid-template-columns: minmax(0, 1fr); }
+  .boxes { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .boxes button { height: 48px; }
+  .boxes button.ghost { display: none; }
+  .boxes button:nth-child(n + 11) { margin-top: 100px; }
+  .wide { font-size: 0.875rem; }
+  .wide td, .wide th { padding-left: 6px; }
+}
+@media (max-width: 374px) {
+  td { white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="opening">
+  <div class="say">
+    <h1>Drop balls into boxes at random. How long is the longest soliton?</h1>
+    <p class="lede">A soliton is a group of balls that travels together and keeps its size, even after it crashes into another group.</p>
+  </div>
+  <p class="score"><b id="heroNum">0</b><span>balls in the longest soliton of this row</span></p>
+  <canvas id="hero" role="img" aria-label="Boxes and balls"></canvas>
+  <div class="play">
+    <label class="slider"><span>Chance of a ball <output id="heroPout">35%</output></span>
+      <input id="heroP" type="range" min="10" max="60" value="35" step="1"></label>
+    <button class="btn" id="heroNew" type="button">New random row</button>
+    <div class="key">
+      <p>The colour shows how many balls are in the soliton</p>
+      <span><i style="background:var(--white)"></i>1</span>
+      <span><i style="background:var(--blue)"></i>2 to 3</span>
+      <span><i style="background:var(--red)"></i>4 to 6</span>
+      <span><i style="background:var(--ink)"></i>7 or more</span>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="wrap reading">
+  <p>The top line is a row of boxes. The first <span id="heroN">40</span> are filled by chance and the rest start empty. Each line below is the same row one step later. Bigger groups move faster, so they pull ahead and leave the picture on the right.</p>
+</div>
+
+<section aria-labelledby="h-rule">
+  <div class="wrap">
+    <div class="pair">
+      <h2 id="h-rule">Try the rule yourself</h2>
+      <div>
+        <p>A carrier walks along the row from left to right. It picks up every ball it meets. While it is holding any, it drops one ball into each empty box. One full walk is one step.</p>
+        <p>Click a box to add or remove a ball, then send the carrier.</p>
+      </div>
+    </div>
+    <div class="toy">
+      <div class="track" id="track">
+        <div class="carrier" id="carrier" aria-hidden="true"><div class="held" id="held"></div><b id="load">0</b></div>
+        <div class="boxes" id="boxes" role="group" aria-label="The row of boxes"></div>
+      </div>
+      <p class="says" id="says"></p>
+      <p class="sr" role="status" id="saysAloud"></p>
+      <div class="btns">
+        <button class="btn" id="walk" type="button">Walk</button>
+        <button class="btn soft" id="next" type="button">Next box</button>
+        <button class="btn soft" id="reset" type="button">Reset</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="crash" aria-labelledby="h-crash">
+  <div class="wrap pair">
+    <h2 id="h-crash">They crash and come out unchanged</h2>
+    <div>
+      <p>Here are groups of 5, 3 and 1. On its own, a soliton of size k moves k boxes per step, so the 5 catches the 3, and both catch the 1.</p>
+      <p>While they overlap you can’t see separate groups. A few steps later all three are back, the same sizes as before.</p>
+    </div>
+  </div>
+  <canvas id="crash" role="img" aria-label="Groups of 5, 3 and 1 balls"></canvas>
+  <div class="wrap">
+    <div class="deck">
+      <div class="btns">
+        <button class="btn" id="cPlay" type="button">Play</button>
+        <button class="btn soft" id="cBack" type="button">Back</button>
+        <button class="btn soft" id="cNext" type="button">Next step</button>
+      </div>
+      <label class="slider"><span class="sr">Step</span>
+        <input id="cStep" type="range" min="0" max="20" value="0" step="1"></label>
+      <output id="cOut">Step 0 of 20</output>
+    </div>
+    <p class="note" id="cSizes"></p>
+    <p class="note">The crash does leave one trace. After 20 steps the 5 is <span id="shift5">8</span> boxes further along than it would be alone, and the 3 and the 1 are each <span id="shift3">4</span> boxes behind.</p>
+  </div>
+</section>
+
+<section aria-labelledby="h-short">
+  <div class="wrap">
+    <div class="pair">
+      <h2 id="h-short">The shortcut</h2>
+      <div>
+        <p>You don’t have to wait for the groups to separate. Watch the carrier’s load on its first walk: up 1 at a ball, down 1 at an empty box, never below 0. The highest point is the length of the longest soliton.</p>
+        <p>Think of a queue at a shop counter. A ball is a customer joining. An empty box is a customer being served. The queue can’t be shorter than nobody. The longest soliton is as long as the queue ever gets.</p>
+        <p>In the row below, each box has a 45% chance of a ball.</p>
+      </div>
+    </div>
+    <div class="hill" id="hill"></div>
+    <div class="under">
+      <button class="btn" id="hillNew" type="button">New random row</button>
+      <p id="hillSays" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-worlds">
+  <div class="wrap">
+    <div class="pair">
+      <h2 id="h-worlds">Three different worlds</h2>
+      <p>Call the number of boxes n and the chance of a ball p. Now make the row longer. How the longest soliton grows depends on which side of 50% you are.</p>
+    </div>
+    <div class="worlds">
+      <div><h3>Below 50%</h3>
+        <p class="rule">Grows like log n</p>
+        <p>The queue keeps emptying, so a long one is rare. At 30%, ten times more boxes adds only about <span data-n="add30">2.7</span> balls.</p></div>
+      <div><h3>At 50%</h3>
+        <p class="rule">About 1.25 × √n</p>
+        <p>Customers join and leave equally often. The queue wanders up and down, and the longest it gets grows like the square root of n.</p></div>
+      <div><h3>Above 50%</h3>
+        <p class="rule">About (2p − 1) × n</p>
+        <p>Customers join faster than they are served, so the queue keeps growing. One soliton ends up holding a fixed share of the row.</p></div>
+    </div>
+    <div class="lab">
+      <figure>
+        <div id="growth"></div>
+        <figcaption class="note">Black dots are averages over 200 random rows. The white ball is your live run. Lines are the three rules, with nothing fitted. Each step up the side is ten times the one below.</figcaption>
+        <details><summary>See the numbers</summary><div id="growthTable"></div>
+          <p>The line for 30% is log(n × p × (1 − r) × (1/r − 1)) ÷ log(1/r), where r = p ÷ (1 − p). It sits slightly under the true average.</p></details>
+      </figure>
+      <div class="live">
+        <h3>Run it live</h3>
+        <label class="slider"><span>Chance of a ball <output id="liveP">50%</output></span>
+          <input id="livePin" type="range" min="5" max="95" value="50" step="1"></label>
+        <label class="slider"><span>Boxes <output id="liveN">1,000,000</output></span>
+          <input id="liveNin" type="range" min="0" max="9" value="9" step="1"></label>
+        <button class="btn" id="liveGo" type="button">Run it</button>
+        <div><b id="liveNum" aria-hidden="true"></b>
+        <p id="liveSays" role="status">Your result will appear here and on the chart as a white ball.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-close">
+  <div class="wrap">
+    <div class="pair">
+      <h2 id="h-close">How close to 50% counts as 50%?</h2>
+      <div>
+        <p>It depends on how long the row is. With 1,000 boxes, the longest soliton at 49% is about three quarters as long as at 50%. With 1,000,000 boxes, it is less than a sixth as long.</p>
+      </div>
+    </div>
+    <div class="bars" id="bars"></div>
+    <p class="note">Averages over 200 random rows, in balls. Each pair has its own scale, with 50% as the full width. These are new random rows, so 50% with 1,000 boxes gives <span data-n="n50_1000">40.3</span> here and <span data-n="a50_1000">39.6</span> in the chart above.</p>
+
+    <div class="curve">
+      <div>
+        <h3>The pull and the luck</h3>
+        <p>At 49% there are slightly more empty boxes than balls, and that pulls the load down. Luck pushes it up or down at random. In a short row, luck can hide the pull. In a long row, the pull wins.</p>
+        <p>With 1,000 boxes at 49%, the pull is about <span data-n="pull3">20</span> balls and luck is about <span data-n="luck3">32</span>. With 1,000,000 boxes, the pull is <span data-n="pull6">20,000</span> and luck is about <span data-n="luck6">1,000</span>.</p>
+        <p>The pull is <span class="nowrap">(2p − 1) × n</span>, which is negative below 50%, and luck is about √n. Divide one by the other:</p>
+        <p class="sum">pull ÷ luck = <span class="nowrap">(2p − 1) × √n</span></p>
+        <p>If that one number is what matters, rows of every length should fall on the same curve once you divide the longest soliton by √n. They nearly do. From −4 to 0, the rows of 1,000 mostly sit a little low, because the single curve is a limit for long rows.</p>
+      </div>
+      <figure>
+        <div id="collapse"></div>
+        <figcaption class="note">Each point is an average over 1,000 random rows.
+          <span class="sizes"><span><svg width="26" height="26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="#fff" stroke="#14110B" stroke-width="2"/></svg>1,000 boxes</span>
+          <span><svg width="18" height="26" aria-hidden="true"><circle cx="9" cy="13" r="7.5" fill="#14110B"/></svg>10,000 boxes</span>
+          <span><svg width="14" height="26" aria-hidden="true"><circle cx="7" cy="13" r="4" fill="#FFC629" stroke="#14110B" stroke-width="1.5"/></svg>100,000 boxes</span></span>
+        </figcaption>
+      </figure>
+    </div>
+    <details><summary>See the numbers</summary><div id="closeTable"></div></details>
+  </div>
+</section>
+
+<section aria-labelledby="h-is">
+  <div class="wrap">
+    <h2 id="h-is">What this is and isn’t</h2>
+    <div class="end">
+      <div>
+        <p>These are known results, checked by simulation. They are not new. Lionel Levine, Hanbaek Lyu and John Pike proved the three kinds of growth, and the shortcut is Lemma 2.2 in their paper.</p>
+        <p>Everything here is for one kind of random start: every box is filled independently, with the same chance.</p>
+        <p>The averages come from a notebook you can run yourself. The code, the tests and the notebook are <a href="https://github.com/thearyamaan/box-ball-solitons">on GitHub</a>.</p>
+      </div>
+      <div>
+        <h3>Papers</h3>
+        <ul>
+          <li><a href="https://lionellevine.github.io/box-ball.pdf">Double jump phase transition in a soliton cellular automaton</a><br>Levine, Lyu and Pike</li>
+          <li><a href="https://www.cambridge.org/core/journals/forum-of-mathematics-sigma/article/relationships-between-two-linearizations-of-the-boxball-system-kerovkirillovreschetikhin-bijection-and-slot-configuration/24D773C52EF01F6C1A4954BA9EA23CE4">Relationships between two linearizations of the box-ball system</a><br>Mucciconi, Sasada, Sasamoto and Suda</li>
+          <li><a href="https://arxiv.org/abs/2606.17525">Skew column RSK dynamics and the box-ball system</a><br>Imamura, Mucciconi, Sasamoto and Scrimshaw</li>
+          <li><a href="https://arxiv.org/abs/1806.02147">Dynamics of the box-ball system with random initial conditions via Pitman’s transformation</a><br>Croydon, Kato, Sasada and Tsujimoto</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>Aryamaan Upadhyay</p>
+  <p><a href="https://aryamaanupadhyay.vercel.app">aryamaanupadhyay.vercel.app</a></p>
+</footer>
+<noscript><p class="wrap">The pictures on this page need JavaScript.</p></noscript>
+
+<script id="engine">
+/* The box-ball system. A row is an array of 0s and 1s, and every box past its end is empty.
+   step() and longest() do the same as step() and longest_soliton() in boxball.py. */
+
+function step(row) {
+  const out = [];
+  let load = 0;
+  for (const box of row) {
+    if (box === 1) { load++; out.push(0); }
+    else if (load > 0) { load--; out.push(1); }
+    else out.push(0);
+  }
+  while (load-- > 0) out.push(1);
+  return out;
+}
+
+function loads(row) {
+  let load = 0;
+  return row.map(box => (load = box === 1 ? load + 1 : Math.max(load - 1, 0)));
+}
+
+function longest(row) {
+  return loads(row).reduce((a, b) => Math.max(a, b), 0);
+}
+
+/* For each ball, the size of the soliton it belongs to (0 for an empty box).
+   Take the leftmost run that is no longer than the run after it. If it has k cells, pair it
+   with the first k cells of the next run: the balls among them are in a soliton of size k.
+   Remove those cells, close the gap and repeat. Empty boxes before the first ball are ignored
+   every time round, not only at the start. The empty boxes on the far right are endless. */
+function solitonSizes(row) {
+  const size = new Array(row.length).fill(0);
+  const runs = [];
+  row.forEach((box, i) => {
+    const last = runs[runs.length - 1];
+    if (last && last.box === box) last.cells.push(i);
+    else runs.push({ box, cells: [i] });
+  });
+  if (runs.length && runs[runs.length - 1].box === 0) runs.pop();
+  runs.push({ box: 0, cells: [], endless: true });
+  const len = run => (run.endless ? Infinity : run.cells.length);
+  for (;;) {
+    if (runs[0].box === 0 && !runs[0].endless) runs.shift();
+    if (runs[0].endless) return size;
+    let i = 0;
+    while (len(runs[i]) > len(runs[i + 1])) i++;
+    const run = runs[i], after = runs[i + 1], k = len(run);
+    const taken = run.cells.concat(after.cells.splice(0, k));
+    for (const c of taken) if (row[c] === 1) size[c] = k;
+    if (len(after) === 0) runs.splice(i, 2);
+    else if (i > 0) { after.cells = runs[i - 1].cells.concat(after.cells); runs.splice(i - 1, 2); }
+    else runs.splice(i, 1);
+  }
+}
+
+/* The list of soliton sizes in a row, longest first. */
+function solitons(row) {
+  const count = {};
+  for (const s of solitonSizes(row)) if (s) count[s] = (count[s] || 0) + 1;
+  return Object.keys(count).map(Number).sort((a, b) => b - a)
+    .flatMap(s => new Array(count[s] / s).fill(s));
+}
+</script>
+
+<script id="data">
+/* The saved output of experiments.ipynb. Each average is [average, standard error]. */
+const GROWTH = {
+  30: { 1000: [6.6, 0.1], 10000: [9.3, 0.1], 100000: [11.9, 0.1] },
+  50: { 1000: [39.6, 1.2], 10000: [123.4, 3.3], 100000: [407.5, 11.7] },
+  70: { 1000: [403.2, 2.2], 10000: [4000.6, 6.2], 100000: [39963.7, 21.7] },
+};
+const NEAR = {
+  49: { 1000: [30.6, 0.9], 1000000: [183.0, 2.4] },
+  50: { 1000: [40.3, 1.1], 1000000: [1226.6, 36.9] },
+};
+const GAPS = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+const HEIGHTS = {
+  1000: [0.48, 0.57, 0.69, 0.91, 1.20, 1.76, 2.45, 3.31, 4.25],
+  10000: [0.50, 0.59, 0.72, 0.91, 1.24, 1.79, 2.47, 3.34, 4.24],
+  100000: [0.52, 0.60, 0.73, 0.92, 1.28, 1.76, 2.48, 3.36, 4.24],
+};
+const ADDED_AT_30 = 2.7;
+
+/* predicted() from the notebook */
+function predicted(n, p) {
+  if (p > 0.5) return (2 * p - 1) * n;
+  if (p === 0.5) return Math.sqrt(Math.PI * n / 2);
+  const r = p / (1 - p);
+  return Math.log(n * p * (1 - r) * (1 / r - 1)) / Math.log(1 / r);
+}
+</script>
+
+<script id="page">
+"use strict";
+const $ = id => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const INK = "#14110B", PAGE = "#FFC629", BOX = "#F0B21A";
+const colour = size => (size >= 7 ? INK : size >= 4 ? "#D0243A" : size >= 2 ? "#1F5FE0" : "#FFFFFF");
+const whole = n => Math.round(n).toLocaleString("en-US");
+const one = n => n.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const lerp = (a, b, t) => a + (b - a) * t;
+const pageWidth = () => document.documentElement.clientWidth;
+const randomRow = (n, p) => Array.from({ length: n }, () => (Math.random() < p ? 1 : 0));
+
+/* ---------- Picture of a row over time, used twice ---------- */
+
+/* Each line holds the box number and soliton size of every ball, left to right. */
+function linesOf(row, steps) {
+  const lines = [];
+  for (let t = 0; t <= steps; t++) {
+    const sizes = solitonSizes(row), at = [], size = [];
+    row.forEach((box, i) => { if (box) { at.push(i); size.push(sizes[i]); } });
+    lines.push({ at, size });
+    row = step(row);
+  }
+  return lines;
+}
+
+function setCanvas(canvas, width, height) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  canvas.style.height = height + "px";
+  canvas.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+/* time may fall between two steps: then the balls are drawn on their way down to the next line. */
+function drawLines(canvas, lines, cell, cols, time, left) {
+  const ctx = canvas.getContext("2d");
+  const rows = lines.length, gap = Math.max(1, cell * 0.07);
+  ctx.fillStyle = PAGE;
+  ctx.fillRect(0, 0, cols * cell + cell, rows * cell);
+  ctx.fillStyle = BOX;
+  ctx.beginPath();
+  for (let c = Math.floor(left); c <= left + cols; c++)
+    for (let t = 0; t < rows; t++)
+      ctx.roundRect((c - left) * cell + gap, t * cell + gap, cell - 2 * gap, cell - 2 * gap, cell * 0.1);
+  ctx.fill();
+  const ball = (x, y, size) => {
+    if (x < left - 1 || x > left + cols) return;
+    ctx.fillStyle = colour(size);
+    ctx.beginPath();
+    ctx.arc((x - left + 0.5) * cell, (y + 0.5) * cell, cell * 0.4, 0, 7);
+    ctx.fill();
+  };
+  const now = Math.floor(time), part = time - now;
+  for (let t = 0; t <= now; t++) lines[t].at.forEach((x, i) => ball(x, t, lines[t].size[i]));
+  if (part > 0 && now + 1 < rows) {
+    const a = lines[now], b = lines[now + 1], slide = part * part * (3 - 2 * part);
+    a.at.forEach((x, i) => ball(lerp(x, b.at[i], slide), now + part * part, part < 0.5 ? a.size[i] : b.size[i]));
+  }
+}
+
+/* ---------- Opening ---------- */
+
+const hero = { luck: [], lines: [], row: [], frame: 0 };
+
+function heroLayout() {
+  const w = pageWidth();
+  hero.cols = w < 600 ? 32 : w < 1000 ? 66 : 96;
+  hero.n = w < 600 ? 14 : 40;
+  hero.cell = w / hero.cols;
+  hero.steps = Math.max(22, Math.min(44, Math.round(window.innerHeight * 0.5 / hero.cell))) - 1;
+  setCanvas($("hero"), w, (hero.steps + 1) * hero.cell);
+  $("heroN").textContent = hero.n;
+}
+
+/* Each box keeps its own random number, so moving the slider adds or removes balls one by one. */
+function heroUpdate(animate) {
+  const p = $("heroP").value / 100;
+  while (hero.luck.length < 40) hero.luck.push(Math.random());
+  hero.row = hero.luck.slice(0, hero.n).map(u => (u < p ? 1 : 0));
+  hero.lines = linesOf(hero.row, hero.steps);
+  const most = longest(hero.row);
+  $("heroPout").textContent = $("heroP").value + "%";
+  $("heroNum").textContent = most;
+  $("hero").setAttribute("aria-label",
+    `${hero.n} boxes filled by chance, holding ${hero.lines[0].at.length} balls, followed for ${hero.steps} steps. The groups spread out to the right as they move. The longest soliton has ${most} balls.`);
+  cancelAnimationFrame(hero.frame);
+  const draw = time => drawLines($("hero"), hero.lines, hero.cell, hero.cols, time, 0);
+  if (!animate || calm.matches) return draw(hero.steps);
+  let begin;
+  const tick = now => {
+    begin ??= now;
+    const time = Math.min(hero.steps, (now - begin) / 55);
+    draw(time);
+    if (time < hero.steps) hero.frame = requestAnimationFrame(tick);
+  };
+  hero.frame = requestAnimationFrame(tick);
+}
+
+$("heroP").addEventListener("input", () => heroUpdate(false));
+$("heroNew").addEventListener("click", () => { hero.luck = []; heroUpdate(true); });
+
+/* ---------- Try the rule ---------- */
+
+const START = [1, 1, 0, 1, 0, 0, 0, 1, 0, 0], ROOM = 20;
+const toy = { row: [], at: 0, load: 0, most: 0, walking: false, done: false, timer: 0 };
+
+function toyReset() {
+  clearTimeout(toy.timer);
+  Object.assign(toy, { row: START.slice(), at: 0, load: 0, most: 0, walking: false, done: false, timer: 0 });
+  toyDraw();
+  toySay("The carrier is holding <strong>0</strong>. Press Walk, or take it one box at a time.");
+}
+
+function toySay(html, quiet) {
+  $("says").innerHTML = html;
+  if (!quiet) $("saysAloud").textContent = $("says").textContent;
+}
+
+function toyDraw() {
+  const box = $("boxes");
+  while (box.children.length < ROOM) {
+    const b = document.createElement("button"), i = box.children.length;
+    b.type = "button";
+    b.append(document.createElement("i"));
+    b.addEventListener("click", () => toyToggle(i));
+    box.append(b);
+  }
+  const old = toy.walking ? toy.before : solitonSizes(toy.row);
+  [...box.children].forEach((b, i) => {
+    const real = i < toy.row.length, full = toy.row[i] === 1;
+    b.classList.toggle("ghost", !real);
+    b.tabIndex = real ? 0 : -1;
+    if (!real) b.setAttribute("aria-hidden", "true"); else b.removeAttribute("aria-hidden");
+    b.setAttribute("aria-label", `Box ${i + 1}`);
+    b.setAttribute("aria-pressed", full);
+    b.setAttribute("aria-disabled", toy.walking);
+    const ball = b.firstChild;
+    ball.classList.toggle("up", !full);
+    if (full) ball.style.setProperty("--c", colour(toy.walking && i < toy.at ? toy.after[i] : old[i]));
+  });
+  $("load").textContent = toy.load;
+  const held = $("held");
+  while (held.children.length > toy.load) held.lastChild.remove();
+  while (held.children.length < toy.load) held.append(document.createElement("i"));
+  const on = box.children[Math.max(0, toy.at - 1)];
+  $("carrier").style.transform = `translate(${on.offsetLeft + on.offsetWidth / 2}px, ${on.offsetTop - $("track").firstElementChild.offsetHeight - 6}px)`;
+}
+
+function toyToggle(i) {
+  if (toy.walking) return;
+  toy.row[i] = 1 - toy.row[i];
+  Object.assign(toy, { at: 0, load: 0, most: 0, done: false });
+  toyDraw();
+  const balls = toy.row.filter(Boolean).length;
+  toySay(`The row has ${balls} ${balls === 1 ? "ball" : "balls"}. The carrier is holding <strong>0</strong>.`);
+}
+
+/* Move the carrier on by one box. Returns false when there is nothing left to do. */
+function toyNext(quiet) {
+  if (!toy.walking) {
+    const result = step(toy.row);
+    if (result.lastIndexOf(1) >= ROOM) {
+      toySay("The next walk would carry the balls past the end of this picture. Press Reset to start again.");
+      return false;
+    }
+    Object.assign(toy, { at: 0, load: 0, most: 0, walking: true, done: false,
+      before: solitonSizes(toy.row), after: solitonSizes(result) });
+  }
+  const i = toy.at;
+  if (i >= toy.row.length) toy.row.push(0);
+  let what;
+  if (toy.row[i] === 1) { toy.row[i] = 0; toy.load++; what = `Box ${i + 1} has a ball. Pick it up.`; }
+  else if (toy.load > 0) { toy.row[i] = 1; toy.load--; what = `Box ${i + 1} is empty. Drop one ball.`; }
+  else what = `Box ${i + 1} is empty, and there is nothing to drop.`;
+  toy.most = Math.max(toy.most, toy.load);
+  toy.at++;
+  const finished = toy.at >= toy.row.length && toy.load === 0;
+  if (finished) { toy.walking = false; toy.done = true; }
+  toyDraw();
+  if (finished) {
+    toySay(toy.most === 0
+      ? "Walk finished. There were no balls, so the carrier is holding <strong>0</strong>."
+      : `Walk finished. The carrier is holding <strong>0</strong>. Its biggest load was <strong>${toy.most}</strong>, so the longest soliton in this row has ${toy.most} ${toy.most === 1 ? "ball" : "balls"}.`);
+  } else toySay(`${what} The carrier is holding <strong>${toy.load}</strong>. Biggest load so far: <strong>${toy.most}</strong>.`, quiet);
+  return !finished;
+}
+
+function toyWalk() {
+  if (toy.timer) return;
+  if (calm.matches) { while (toyNext(true)); return; }
+  const go = () => { toy.timer = toyNext(true) ? setTimeout(go, 420) : 0; };
+  go();
+}
+
+$("walk").addEventListener("click", toyWalk);
+$("next").addEventListener("click", () => { clearTimeout(toy.timer); toy.timer = 0; toyNext(false); });
+$("reset").addEventListener("click", toyReset);
+
+/* ---------- Crash ---------- */
+
+const STEPS = 20;
+const crashRow = [...Array(5).fill(1), ...Array(12).fill(0), 1, 1, 1, ...Array(10).fill(0), 1];
+const crash = { lines: linesOf(crashRow, STEPS), time: 0, frame: 0, playing: false };
+crash.width = crash.lines[STEPS].at[crash.lines[STEPS].at.length - 1] + 2;
+
+{ /* How far each group ends up from where it would be alone */
+  const first = (line, size) => line.at[line.size.indexOf(size)];
+  const shift = size => first(crash.lines[STEPS], size) - (first(crash.lines[0], size) + size * STEPS);
+  $("shift5").textContent = shift(5);
+  $("shift3").textContent = -shift(3);
+  if (shift(3) !== shift(1)) throw new Error("The text says the 3 and the 1 are equally far behind");
+}
+
+function crashLayout() {
+  const w = pageWidth();
+  crash.cell = Math.max(w / crash.width, w < 600 ? w / 33 : 10.5);
+  crash.cols = w / crash.cell;
+  setCanvas($("crash"), w, (STEPS + 1) * crash.cell);
+}
+
+/* On narrow screens the whole path doesn't fit, so the view follows the balls. Once they have
+   spread too far apart it stays with the slower ones. */
+function crashLeft(time) {
+  const left = t => {
+    const a = crash.lines[t].at, first = a[0], last = a[a.length - 1];
+    return Math.max(0, Math.min(crash.width - crash.cols, first - 1.5, (first + last + 1 - crash.cols) / 2));
+  };
+  const now = Math.floor(time);
+  return lerp(left(now), left(Math.min(now + 1, STEPS)), time - now);
+}
+
+function crashDraw() {
+  const t = Math.floor(crash.time + 1e-9), line = crash.lines[t];
+  const shown = calm.matches ? t : crash.time; // no sliding between steps when motion is reduced
+  drawLines($("crash"), crash.lines, crash.cell, crash.cols, shown, crashLeft(shown));
+  $("cStep").value = t;
+  $("cStep").setAttribute("aria-valuetext", `Step ${t} of ${STEPS}`);
+  $("cOut").textContent = `Step ${t} of ${STEPS}`;
+  const sizes = [5, 3, 1].filter(s => line.size.filter(x => x === s).length === s);
+  $("cSizes").textContent = `Soliton sizes at this step: ${sizes.join(", ")}.`;
+  $("crash").setAttribute("aria-label", `Groups of 5, 3 and 1 balls moving right, drawn up to step ${t}. The balls are in boxes ${line.at.map(x => x + 1).join(", ")}.`);
+  $("cBack").setAttribute("aria-disabled", crash.time <= 0);
+  $("cNext").setAttribute("aria-disabled", crash.time >= STEPS);
+}
+
+function crashStop() {
+  cancelAnimationFrame(crash.frame);
+  crash.playing = false;
+  $("cPlay").textContent = "Play";
+}
+
+function crashGo(target, playing) {
+  crashStop();
+  if (calm.matches && !playing) { crash.time = target; return crashDraw(); }
+  crash.playing = playing;
+  if (playing) $("cPlay").textContent = "Pause";
+  let last;
+  const tick = now => {
+    const ms = Math.min(50, now - (last ?? now));
+    last = now;
+    crash.time = Math.min(target, crash.time + ms / 340);
+    crashDraw();
+    if (crash.time < target) crash.frame = requestAnimationFrame(tick); else crashStop();
+  };
+  crash.frame = requestAnimationFrame(tick);
+}
+
+$("cPlay").addEventListener("click", () => {
+  if (crash.playing) return crashStop();
+  if (crash.time >= STEPS) crash.time = 0;
+  crashGo(STEPS, true);
+});
+$("cNext").addEventListener("click", () => crashGo(Math.min(STEPS, Math.floor(crash.time + 1e-9) + 1), false));
+$("cBack").addEventListener("click", () => { crashStop(); crash.time = Math.max(0, Math.ceil(crash.time - 1e-9) - 1); crashDraw(); });
+$("cStep").addEventListener("input", e => { crashStop(); crash.time = +e.target.value; crashDraw(); });
+
+/* ---------- Drawing helpers for the charts ---------- */
+
+function svg(width, height, label) {
+  const s = el("svg", { width, height, viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": label });
+  s.add = (tag, attrs, text) => { const e = el(tag, attrs, text); s.append(e); return e; };
+  return s;
+}
+function el(tag, attrs, text) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+/* ---------- The shortcut ---------- */
+
+const hill = { luck: [] };
+
+function hillDraw(fresh) {
+  const w = $("hill").clientWidth, n = w < 560 ? 18 : w < 900 ? 28 : 40;
+  if (fresh || !hill.luck.length) hill.luck = Array.from({ length: 40 }, Math.random);
+  const row = hill.luck.slice(0, n).map(u => (u < 0.45 ? 1 : 0));
+  const load = loads(row), most = longest(row), sizes = solitonSizes(row);
+  const cell = w / n, up = Math.min(cell, 300 / Math.max(most, 1)), top = 46, floor = top + Math.max(most, 1) * up;
+  const y = v => floor - v * up;
+  const s = svg(w, floor + cell + 12, `The carrier’s load along a row of ${n} boxes. It starts at 0 and its highest point is ${most}.`);
+  const path = [[0, y(0)], ...load.map((v, i) => [(i + 1) * cell, y(v)])];
+  s.add("path", { d: "M" + path.map(p => p.join(" ")).join("L") + `L${w} ${floor}L0 ${floor}Z`, fill: BOX });
+  if (most > 0) {
+    const peak = (load.indexOf(most) + 1) * cell;
+    s.add("line", { x1: 0, x2: w, y1: y(most), y2: y(most), stroke: INK, "stroke-width": 1.5, "stroke-dasharray": "2 7", "stroke-linecap": "round" });
+    s.add("path", { d: "M" + path.map(p => p.join(" ")).join("L"), fill: "none", stroke: INK, "stroke-width": 5, "stroke-linejoin": "round", "stroke-linecap": "round" });
+    s.add("circle", { cx: peak, cy: y(most), r: 11, fill: INK });
+    s.add("text", { x: Math.max(105, Math.min(w - 105, peak)), y: y(most) - 20, "text-anchor": "middle", class: "t", "font-size": 21 }, `Highest point: ${most}`);
+  }
+  row.forEach((box, i) => {
+    s.add("rect", { x: i * cell + cell * 0.05, y: floor + 10, width: cell * 0.9, height: cell * 0.9, rx: cell * 0.08, fill: BOX });
+    if (box) s.add("circle", { cx: (i + 0.5) * cell, cy: floor + 10 + cell * 0.45, r: cell * 0.36, fill: colour(sizes[i]) });
+  });
+  $("hill").replaceChildren(s);
+  const list = solitons(row);
+  $("hillSays").textContent = most === 0 ? "This row has no balls."
+    : `Highest point ${most}, so the longest soliton has ${most} ${most === 1 ? "ball" : "balls"}. All the solitons in this row: ${list.join(", ")}.`;
+}
+$("hillNew").addEventListener("click", () => hillDraw(true));
+
+/* ---------- Three worlds ---------- */
+
+const live = { point: null, token: 0 };
+const LENGTHS = [1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000];
+
+function growthDraw() {
+  const w = $("growth").clientWidth, h = w < 560 ? 480 : 550;
+  const small = w < 560, m = { l: 88, r: small ? 36 : 72, t: 44, b: 58 };
+  const x = n => m.l + (Math.log10(n) - 2.85) / (6 - 2.85) * (w - m.l - m.r);
+  const y = v => h - m.b - Math.log10(Math.max(v, 1)) / 6 * (h - m.t - m.b);
+  const s = svg(w, h, "Average longest soliton against the number of boxes, both on scales where each step is ten times the last. From 1,000 to 100,000 boxes: " +
+    [30, 50, 70].map(p => `at ${p}% it goes from ${one(GROWTH[p][1000][0])} to ${one(GROWTH[p][100000][0])}`).join(", ") + ".");
+  for (let d = 0; d <= 6; d++) {
+    s.add("line", { x1: m.l, x2: w - m.r, y1: y(10 ** d), y2: y(10 ** d), stroke: BOX, "stroke-width": 2 });
+    s.add("text", { x: m.l - 10, y: y(10 ** d) + 5, "text-anchor": "end", "font-size": small ? 15 : 16 }, whole(10 ** d));
+  }
+  for (const n of [1000, 10000, 100000, 1000000])
+    s.add("text", { x: x(n), y: h - m.b + 24, "text-anchor": "middle", "font-size": small ? 14 : 16 }, whole(n));
+  s.add("text", { x: m.l, y: h - 8, "font-size": 16, "font-weight": 700 }, "Number of boxes, n");
+  s.add("text", { x: 0, y: 16, "font-size": 16, "font-weight": 700 }, "Average longest soliton, in balls");
+  for (const p of [30, 50, 70]) {
+    const pts = [];
+    for (let e = 2.85; e <= 6.001; e += 0.05) pts.push(`${x(10 ** e)} ${y(predicted(10 ** e, p / 100))}`);
+    s.add("path", { d: "M" + pts.join("L"), fill: "none", stroke: INK, "stroke-width": 3, "stroke-linecap": "round" });
+    s.add("text", small
+      ? { x: w, y: y(predicted(1e6, p / 100)) - 18, "text-anchor": "end", class: "t", "font-size": 18 }
+      : { x: w - m.r + 18, y: y(predicted(1e6, p / 100)) + 6, class: "t", "font-size": 18 }, p + "%");
+    for (const n in GROWTH[p]) {
+      const v = GROWTH[p][n][0];
+      s.add("circle", { cx: x(+n), cy: y(v), r: 9, fill: INK });
+      s.add("text", p === 30
+        ? { x: x(+n), y: y(v) + 28, "text-anchor": "middle", "font-size": small ? 15 : 16, "font-weight": 700 }
+        : { x: x(+n) + 11, y: y(v) + 23, "font-size": small ? 15 : 16, "font-weight": 700 }, one(v));
+    }
+  }
+  if (live.point) {
+    const cx = x(live.point.n), cy = y(live.point.value);
+    s.add("circle", { cx, cy, r: 12, fill: "#fff", stroke: INK, "stroke-width": 3 });
+  }
+  $("growth").replaceChildren(s);
+}
+
+/* One pass over the row, a slice at a time, so the page stays responsive. */
+function runLive() {
+  const p = $("livePin").value / 100, n = LENGTHS[$("liveNin").value], token = ++live.token;
+  let i = 0, load = 0, most = 0;
+  $("liveSays").textContent = "Running.";
+  const slice = () => {
+    if (token !== live.token) return;
+    for (const stop = Math.min(n, i + 50000); i < stop; i++) {
+      if (Math.random() < p) { if (++load > most) most = load; }
+      else if (load > 0) load--;
+    }
+    $("liveNum").textContent = whole(most);
+    if (i < n) return setTimeout(slice, 12);
+    live.point = { n, value: most };
+    growthDraw();
+    $("liveSays").textContent = `The longest soliton has ${whole(most)} balls. This is one random run of ${whole(n)} boxes at ${Math.round(p * 100)}%, not an average.`;
+  };
+  slice();
+}
+$("livePin").addEventListener("input", e => { $("liveP").textContent = e.target.value + "%"; });
+$("liveNin").addEventListener("input", e => {
+  const text = whole(LENGTHS[e.target.value]);
+  $("liveN").textContent = text;
+  e.target.setAttribute("aria-valuetext", text + " boxes");
+});
+$("liveNin").setAttribute("aria-valuetext", "1,000,000 boxes");
+$("liveGo").addEventListener("click", runLive);
+
+/* ---------- How close to 50% ---------- */
+
+for (const n of [1000, 1000000]) {
+  const group = document.createElement("div");
+  group.innerHTML = `<h3>${whole(n)} boxes</h3>` + [49, 50].map(p =>
+    `<div class="bar"><span>${p}%</span><i style="--w:${100 * NEAR[p][n][0] / NEAR[50][n][0]}"></i><span>${one(NEAR[p][n][0])}</span></div>`).join("");
+  $("bars").append(group);
+}
+
+function collapseDraw() {
+  const w = $("collapse").clientWidth, h = w < 560 ? 420 : 520, m = { l: 34, r: 16, t: 40, b: 84 };
+  const x = g => m.l + (g + 4.4) / 8.8 * (w - m.l - m.r), y = v => h - m.b - v / 4.6 * (h - m.t - m.b);
+  const s = svg(w, h, "Longest soliton divided by root n, against (2p − 1) times root n. Points for rows of 1,000, 10,000 and 100,000 boxes land almost on top of each other, rising from " + Object.values(HEIGHTS).map(h => h[0].toFixed(2)).join(", ") + " at −4 to " + Object.values(HEIGHTS).map(h => h[8].toFixed(2)).join(", ") + " at 4.");
+  for (let v = 0; v <= 4; v++) {
+    s.add("line", { x1: m.l, x2: w - m.r, y1: y(v), y2: y(v), stroke: BOX, "stroke-width": 2 });
+    s.add("text", { x: m.l - 12, y: y(v) + 5, "text-anchor": "end", "font-size": 16 }, v);
+  }
+  for (const g of [-4, -2, 0, 2, 4])
+    s.add("text", { x: x(g), y: h - m.b + 26, "text-anchor": "middle", "font-size": 16 }, String(g).replace("-", "−"));
+  s.add("text", { x: 0, y: 18, "font-size": 16, "font-weight": 700 }, "Longest soliton ÷ √n");
+  s.add("text", { x: x(0), y: h - m.b + 52, "text-anchor": "middle", "font-size": 16, "font-weight": 700 }, "(2p − 1) × √n");
+  s.add("text", { x: m.l, y: h - 8, "font-size": 16 }, "Below 50%");
+  s.add("text", { x: w - m.r, y: h - 8, "text-anchor": "end", "font-size": 16 }, "Above 50%");
+  const looks = { 1000: { r: 12, fill: "#fff", stroke: INK, "stroke-width": 2 }, 10000: { r: 8, fill: INK }, 100000: { r: 3.6, fill: PAGE } };
+  for (const n in looks) GAPS.forEach((g, i) => s.add("circle", { cx: x(g), cy: y(HEIGHTS[n][i]), ...looks[n] }));
+  $("collapse").replaceChildren(s);
+}
+
+/* ---------- Numbers in the text and tables ---------- */
+
+const NUMBERS = {
+  add30: one(ADDED_AT_30),
+  a50_1000: one(GROWTH[50][1000][0]),
+  n50_1000: one(NEAR[50][1000][0]),
+  pull3: whole(Math.abs(2 * 0.49 - 1) * 1e3), pull6: whole(Math.abs(2 * 0.49 - 1) * 1e6),
+  luck3: whole(Math.sqrt(1e3)), luck6: whole(Math.sqrt(1e6)),
+};
+document.querySelectorAll("[data-n]").forEach(e => { e.textContent = NUMBERS[e.dataset.n]; });
+
+function table(caption, head, rows, wide) {
+  return `<table${wide ? ' class="wide"' : ""}><caption>${caption}</caption><tr>${head.map(h => `<th scope="col">${h}</th>`).join("")}</tr>` +
+    rows.map(r => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map(c => `<td>${c}</td>`).join("")}</tr>`).join("") + "</table>";
+}
+const withError = ([mean, error]) => `${one(mean)} ± ${one(error)}`;
+$("growthTable").innerHTML = table("Average longest soliton ± standard error, 200 rows each", ["Boxes", "30%", "50%", "70%"],
+  [1000, 10000, 100000].map(n => [whole(n), ...[30, 50, 70].map(p => withError(GROWTH[p][n]))]), true);
+$("closeTable").innerHTML = table("Average longest soliton ± standard error, 200 rows each", ["Boxes", "49%", "50%"],
+  [1000, 1000000].map(n => [whole(n), ...[49, 50].map(p => withError(NEAR[p][n]))])) +
+  table("Longest soliton ÷ √n, 1,000 rows each. The columns are the number of boxes.", ["(2p − 1) × √n", "1,000", "10,000", "100,000"],
+  GAPS.map((g, i) => [String(g).replace("-", "−"), ...[1000, 10000, 100000].map(n => HEIGHTS[n][i].toFixed(2))]), true);
+
+/* ---------- Start, and redraw when the width changes ---------- */
+
+function layout() {
+  heroLayout(); heroUpdate(false);
+  toyDraw();
+  crashLayout(); crashDraw();
+  hillDraw(false); growthDraw(); collapseDraw();
+}
+toyReset();
+layout();
+heroUpdate(true);
+
+let seenWidth = pageWidth();
+addEventListener("resize", () => {
+  if (pageWidth() === seenWidth) return;
+  seenWidth = pageWidth();
+  layout();
+});
+
+/* Play the crash once, the first time it is on screen */
+new IntersectionObserver((entries, watcher) => {
+  if (!entries[0].isIntersecting) return;
+  watcher.disconnect();
+  if (!calm.matches && crash.time === 0 && !crash.playing) crashGo(STEPS, true);
+}, { threshold: 0.7 }).observe($("crash"));
+</script>
+</body>
+</html>

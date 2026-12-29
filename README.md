@@ -4,6 +4,8 @@ If each of n boxes starts with a ball with probability p, how long is the longes
 simulations it grows like log n when p is below 50%, like √n at exactly 50%, and in step with n
 above 50%.
 
+**Try it:** [an interactive version](https://thearyamaan.github.io/box-ball-solitons/) in your browser.
+
 <img src="figures/graph2_growth.png" width="620" alt="Average longest soliton against number of boxes, on log scales, for five values of p">
 
 Dots are averages over 200 random rows. Dotted lines are the predictions, with nothing fitted.
@@ -23,7 +25,7 @@ is a random walk with a floor at 0. Below 50% it keeps falling back to 0, and ea
 height is harder to reach by a constant factor, which gives log n. At 50% it wanders, and
 reaches about 1.25√n. Above 50% it climbs by 2p − 1 per box, which gives (2p − 1)n.
 
-## My own question: how close to 50% counts as 50%?
+## How close to 50% counts as 50%?
 
 <img src="figures/graph3_one_curve.png" width="620" alt="Longest soliton divided by root n, against (2p − 1) times root n, for three row lengths">
 
