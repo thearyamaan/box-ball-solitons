@@ -2,7 +2,8 @@
 
 If each of n boxes starts with a ball with probability p, how long is the longest soliton? In
 simulations it grows like log n when p is below 50%, like √n at exactly 50%, and in step with n
-above 50%.
+above 50%. Below 50%, the number of solitons of every size also matches the known formula: at 30%,
+every 1,000 boxes hold about 154 solitons of size 1, 36 of size 2, 12 of size 3 and 5 of size 4.
 
 **Try it:** [an interactive version](https://thearyamaan.github.io/box-ball-solitons/) in your browser.
 
@@ -33,6 +34,17 @@ reaches about 1.25√n. Above 50% it climbs by 2p − 1 per box, which gives (2p
 1/√n. At 49%, the longest soliton is about three quarters of its 50% length with 1,000 boxes, but
 less than a sixth of it with 1,000,000.
 
+## How many solitons of each size?
+
+<img src="figures/graph4_sizes.png" width="620" alt="Solitons in every 1,000 boxes against their size, on a log scale, for three values of p">
+
+You can list every soliton without moving a ball. Remove every ball that has an empty box straight
+after it, together with that box, and repeat until no balls are left. Round 1 removes one pair for
+every soliton, round 2 one for every soliton of size 2 or more, and so on.
+
+Counted that way on 100 random rows of 100,000 boxes, sizes 1 to 4 agree with Ferrari and
+Gabrielli's formula to within 0.2%. The rare large sizes are the least certain.
+
 ## Run it
 
 ```bash
@@ -43,7 +55,7 @@ jupyter notebook experiments.ipynb
 ```
 
 The tests include running 300 random rows until their solitons separate, to check that the
-carrier's biggest load really is the longest soliton. The notebook takes under a minute.
+carrier's biggest load really is the longest soliton, and that the list of sizes is right. The notebook takes under a minute.
 
 ## Limits
 
@@ -53,6 +65,7 @@ start, where every box is filled independently with the same probability.
 ## Papers
 
 - Levine, Lyu and Pike, [Double jump phase transition in a soliton cellular automaton](https://lionellevine.github.io/box-ball.pdf). It proves the three kinds of growth, and its Lemma 2.2 is the shortcut used here.
+- Ferrari and Gabrielli, [BBS invariant measures with independent soliton components](https://arxiv.org/abs/1812.02437). The formula for the number of solitons of each size.
 - Mucciconi, Sasada, Sasamoto and Suda, [Relationships between two linearizations of the box-ball system](https://www.cambridge.org/core/journals/forum-of-mathematics-sigma/article/relationships-between-two-linearizations-of-the-boxball-system-kerovkirillovreschetikhin-bijection-and-slot-configuration/24D773C52EF01F6C1A4954BA9EA23CE4)
 - Imamura, Mucciconi, Sasamoto and Scrimshaw, [Skew column RSK dynamics and the box-ball system](https://arxiv.org/abs/2606.17525)
 - Croydon, Kato, Sasada and Tsujimoto, [Dynamics of the box-ball system with random initial conditions via Pitman's transformation](https://arxiv.org/abs/1806.02147)
