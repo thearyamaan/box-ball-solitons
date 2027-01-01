@@ -171,6 +171,27 @@ svg .t { font-family: var(--title); }
 .sizes { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 10px; }
 .sizes span { display: inline-flex; align-items: center; gap: 8px; }
 
+/* Remove the pairs */
+.pick { position: relative; margin-top: clamp(28px, 4vw, 56px); }
+.pick button {
+  position: absolute; left: 0; top: 0; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; font: inherit;
+  transition: transform 0.45s cubic-bezier(0.3, 0.9, 0.4, 1), opacity 0.3s linear;
+}
+.pick button::before { content: ""; position: absolute; inset: 4%; background: var(--box); border-radius: 9%; }
+.pick button[aria-disabled="true"] { cursor: default; }
+.pick button.going::before { box-shadow: 0 0 0 4px var(--ink); }
+.pick.still button { transition: none; }
+.pick button.gone { opacity: 0; pointer-events: none; }
+.pick button:focus-visible { outline-offset: -2px; z-index: 1; }
+.pick i { position: relative; width: 74%; aspect-ratio: 1; border-radius: 50%; background: var(--c, #fff); transition: opacity 0.16s linear; }
+.pick i.none { opacity: 0; }
+.rounds { margin: 22px 0; padding: 0; list-style: none; min-height: 6.4em; font-weight: 500; }
+.rounds li + li { margin-top: 0.25em; }
+
+/* How many of each size */
+.many { display: grid; gap: 36px clamp(32px, 5vw, 80px); grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); margin-top: clamp(36px, 5vw, 72px); align-items: center; }
+.many > div { display: grid; gap: 14px; }
+
 details { margin-top: 18px; }
 summary { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; list-style: none; }
 summary::-webkit-details-marker { display: none; }
@@ -196,7 +217,7 @@ footer a { display: inline-block; padding-block: 12px; }
   .score b { font-size: 5.6rem; }
   .play { grid-template-columns: minmax(0, 1fr) auto; }
   .key { grid-column: 1 / -1; }
-  .lab, .curve { grid-template-columns: minmax(0, 1fr); }
+  .lab, .curve, .many { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
   .play, .pair, .worlds, .bars, .end, .deck { grid-template-columns: minmax(0, 1fr); }
@@ -382,12 +403,57 @@ footer a { display: inline-block; padding-block: 12px; }
   </div>
 </section>
 
+<section aria-labelledby="h-pairs">
+  <div class="wrap">
+    <div class="pair">
+      <h2 id="h-pairs">Count them without moving a ball</h2>
+      <div>
+        <p>So far this page has followed only the longest soliton. You can also find the size of every other one, and no ball has to move.</p>
+        <p>Find each ball with an empty box straight after it. Lift out all of those pairs together and close the gaps. The number of pairs is the number of solitons. Do it again, and you get the number with size 2 or more, and so on until no balls are left.</p>
+        <p>Click a box to add or remove a ball and make your own row.</p>
+      </div>
+    </div>
+    <div class="pick" id="pick" role="group" aria-label="A row of 20 boxes to count"></div>
+    <ul class="rounds" id="rounds" role="status"></ul>
+    <div class="btns">
+      <button class="btn" id="pairsGo" type="button">Remove the pairs</button>
+      <button class="btn soft" id="pairsBack" type="button">Start again</button>
+      <button class="btn soft" id="pairsNew" type="button">New random row</button>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-many">
+  <div class="wrap">
+    <div class="pair">
+      <h2 id="h-many">How many of each size?</h2>
+      <div>
+        <p>Small solitons are common. Each bigger size is rarer.</p>
+        <p>The bars count the solitons in one random row of 100,000 boxes, using the pairs. The white dots are what Ferrari and Gabrielli’s formula expects.</p>
+      </div>
+    </div>
+    <div class="many">
+      <figure>
+        <div id="many"></div>
+        <figcaption class="note">Solitons in every 1,000 boxes. This is one random row, so the bars wobble a little around the dots. The rarer the size, the more they wobble.</figcaption>
+      </figure>
+      <div>
+        <label class="slider"><span>Chance of a ball <output id="manyPout">30%</output></span>
+          <input id="manyP" type="range" min="10" max="45" value="30" step="1"></label>
+        <button class="btn" id="manyNew" type="button">New random row</button>
+        <p id="manySays"></p>
+      </div>
+    </div>
+    <details><summary>See the numbers</summary><div id="manyTable"></div></details>
+  </div>
+</section>
+
 <section aria-labelledby="h-is">
   <div class="wrap">
     <h2 id="h-is">What this is and isn’t</h2>
     <div class="end">
       <div>
-        <p>These are known results, checked by simulation. They are not new. Lionel Levine, Hanbaek Lyu and John Pike proved the three kinds of growth, and the shortcut is Lemma 2.2 in their paper.</p>
+        <p>These are known results, checked by simulation. They are not new. Lionel Levine, Hanbaek Lyu and John Pike proved the three kinds of growth, and the shortcut is Lemma 2.2 in their paper. The formula for how many solitons there are of each size is Ferrari and Gabrielli’s.</p>
         <p>Everything here is for one kind of random start: every box is filled independently, with the same chance.</p>
         <p>The averages come from a notebook you can run yourself. The code, the tests and the notebook are <a href="https://github.com/thearyamaan/box-ball-solitons">on GitHub</a>.</p>
       </div>
@@ -397,6 +463,7 @@ footer a { display: inline-block; padding-block: 12px; }
           <li><a href="https://lionellevine.github.io/box-ball.pdf">Double jump phase transition in a soliton cellular automaton</a><br>Levine, Lyu and Pike</li>
           <li><a href="https://www.cambridge.org/core/journals/forum-of-mathematics-sigma/article/relationships-between-two-linearizations-of-the-boxball-system-kerovkirillovreschetikhin-bijection-and-slot-configuration/24D773C52EF01F6C1A4954BA9EA23CE4">Relationships between two linearizations of the box-ball system</a><br>Mucciconi, Sasada, Sasamoto and Suda</li>
           <li><a href="https://arxiv.org/abs/2606.17525">Skew column RSK dynamics and the box-ball system</a><br>Imamura, Mucciconi, Sasamoto and Scrimshaw</li>
+          <li><a href="https://arxiv.org/abs/1812.02437">BBS invariant measures with independent soliton components</a><br>Ferrari and Gabrielli</li>
           <li><a href="https://arxiv.org/abs/1806.02147">Dynamics of the box-ball system with random initial conditions via Pitman’s transformation</a><br>Croydon, Kato, Sasada and Tsujimoto</li>
         </ul>
       </div>
@@ -472,6 +539,47 @@ function solitons(row) {
   for (const s of solitonSizes(row)) if (s) count[s] = (count[s] || 0) + 1;
   return Object.keys(count).map(Number).sort((a, b) => b - a)
     .flatMap(s => new Array(count[s] / s).fill(s));
+}
+
+/* Where each ball with an empty box straight after it is. The box past the end of the row is empty,
+   so a ball in the last box has a pair too. */
+function pairs(row) {
+  const at = [];
+  for (let i = 0; i < row.length; i++) if (row[i] === 1 && row[i + 1] !== 1) at.push(i);
+  return at;
+}
+
+/* How many solitons there are of size 1, 2, 3, ... Same as soliton_sizes() in boxball.py: each round
+   takes out all the pairs and closes the gaps, and round k takes out one pair for each soliton of size k or more. */
+function countSizes(row) {
+  let left = Uint8Array.from(row), length = left.length;
+  const taken = [];
+  for (;;) {
+    let kept = 0, out = 0;
+    for (let i = 0; i < length; i++) {
+      if (left[i] === 1 && (i + 1 === length || left[i + 1] === 0)) { out++; i++; }
+      else left[kept++] = left[i];
+    }
+    if (out === 0) return taken.map((n, k) => n - (taken[k + 1] || 0));
+    taken.push(out);
+    length = kept;
+  }
+}
+
+/* Ferrari and Gabrielli's formula: solitons of size 1, 2, ... per box. Same as expected_counts() in boxball.py. */
+function expectedCounts(p, largest = 50) {
+  const q = [], counts = new Array(largest).fill(0);
+  for (let k = 1; k <= largest; k++) {
+    let below = 1;
+    for (let j = 1; j < k; j++) below *= (1 - q[j - 1]) ** (2 * (k - j));
+    q.push((p * (1 - p)) ** k / below);
+  }
+  for (let k = largest; k >= 1; k--) {
+    let room = 1 - 2 * p;
+    for (let m = k + 1; m <= largest; m++) room += 2 * (m - k) * counts[m - 1];
+    counts[k - 1] = q[k - 1] / (1 - q[k - 1]) * room;
+  }
+  return counts;
 }
 </script>
 
@@ -927,6 +1035,126 @@ function collapseDraw() {
   $("collapse").replaceChildren(s);
 }
 
+/* ---------- Count without moving a ball ---------- */
+
+const PICK = 20;
+const pick = { row: [], left: [], taken: [], busy: 0 };
+
+{ /* One button for each box. A box that has been lifted out stays in the page, unseen. */
+  for (let i = 0; i < PICK; i++) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.append(document.createElement("i"));
+    b.addEventListener("click", () => {
+      if (pick.taken.length || pick.busy) return;
+      pick.row[i] = 1 - pick.row[i];
+      pickStart(pick.row);
+    });
+    $("pick").append(b);
+  }
+}
+
+function pickStart(row) {
+  clearTimeout(pick.busy);
+  Object.assign(pick, { row: row.slice(), left: row.map((_, i) => i), taken: [], busy: 0 });
+  pickDraw();
+}
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/* `marked` holds the boxes about to go. The boxes only slide when `slide` is true, not when the window changes. */
+function pickDraw(marked = [], slide = false) {
+  $("pick").classList.toggle("still", !slide);
+  const w = $("pick").clientWidth, across = w < 560 ? 10 : PICK, cell = Math.min(w / across, 64);
+  const boxes = $("pick").children, sizes = solitonSizes(pick.row), started = pick.taken.length > 0 || pick.busy;
+  $("pick").style.height = Math.ceil(PICK / across) * cell + "px";
+  const place = i => `translate(${(i % across) * cell}px, ${Math.floor(i / across) * cell}px)`;
+  [...boxes].forEach((b, i) => {
+    const now = pick.left.indexOf(i), gone = now < 0;
+    b.style.width = b.style.height = cell + "px";
+    b.style.transform = gone ? b.style.transform.replace(/ scale.*$/, "") + " scale(0.4)" : place(now);
+    b.classList.toggle("gone", gone);
+    b.classList.toggle("going", marked.includes(i));
+    b.tabIndex = gone ? -1 : 0;
+    if (gone) b.setAttribute("aria-hidden", "true"); else b.removeAttribute("aria-hidden");
+    b.setAttribute("aria-label", `Box ${i + 1}, ${pick.row[i] ? "ball" : "empty"}`);
+    b.setAttribute("aria-disabled", Boolean(started));
+    b.firstChild.classList.toggle("none", !pick.row[i]);
+    b.firstChild.style.setProperty("--c", colour(sizes[i] || 1));
+  });
+  const ballsLeft = pick.left.some(i => pick.row[i] === 1);
+  $("pairsGo").setAttribute("aria-disabled", !ballsLeft || Boolean(pick.busy));
+  $("pairsGo").textContent = pick.taken.length && ballsLeft ? "Remove the pairs again" : "Remove the pairs";
+  pickSay(ballsLeft);
+}
+
+function pickSay(ballsLeft) {
+  const lines = pick.taken.map((n, k) => `Round ${k + 1} removed <strong>${plural(n, "pair")}</strong>, so ` +
+    (k === 0 ? `there ${n === 1 ? "is" : "are"} ${plural(n, "soliton")}.` : `${n} of them ${n === 1 ? "has" : "have"} size ${k + 1} or more.`));
+  if (!ballsLeft) lines.push(pick.taken.length
+    ? `No balls are left. The solitons have size${solitons(pick.row).length === 1 ? "" : "s"} <strong>${solitons(pick.row).join(", ")}</strong>.`
+    : "This row has no balls. Click a box to add one.");
+  else if (!pick.taken.length) lines.push(`The row has ${plural(pick.row.filter(Boolean).length, "ball")}.`);
+  $("rounds").innerHTML = lines.map(line => `<li>${line}</li>`).join("");
+}
+
+function pickRound() {
+  if (pick.busy || $("pairsGo").getAttribute("aria-disabled") === "true") return;
+  const row = pick.left.map(i => pick.row[i]), at = pairs(row);
+  const out = at.flatMap(i => [i, i + 1]).filter(i => i < row.length);
+  const remove = () => {
+    pick.busy = 0;
+    pick.taken.push(at.length);
+    pick.left = pick.left.filter((_, i) => !out.includes(i));
+    pickDraw([], true);
+  };
+  if (calm.matches) return remove();
+  pick.busy = setTimeout(remove, 700); // first show which pairs are about to go
+  pickDraw(out.map(i => pick.left[i]));
+}
+
+$("pairsGo").addEventListener("click", pickRound);
+$("pairsBack").addEventListener("click", () => pickStart(pick.row));
+$("pairsNew").addEventListener("click", () => pickStart(randomRow(PICK, 0.4)));
+
+/* ---------- How many of each size ---------- */
+
+const MANY = 100000, SHOWN = 8;
+const many = { luck: null, counts: [] };
+
+/* Each box keeps its own random number, so moving the slider only adds or removes balls. */
+function manyCount(fresh) {
+  if (fresh || !many.luck) many.luck = Float32Array.from({ length: MANY }, Math.random);
+  const p = $("manyP").value / 100;
+  many.counts = countSizes(many.luck.map(u => (u < p ? 1 : 0)));
+  manyDraw();
+}
+
+function manyDraw() {
+  const p = $("manyP").value / 100, theory = expectedCounts(p), per = n => n / MANY * 1000;
+  const w = $("many").clientWidth, h = w < 560 ? 400 : 480, m = { t: 34, b: 58 }, top = 170;
+  const counts = Array.from({ length: SHOWN }, (_, k) => per(many.counts[k] || 0)), dots = theory.slice(0, SHOWN).map(v => v * 1000);
+  const short = v => (v >= 9.95 ? whole(v) : one(v));
+  const s = svg(w, h, `Solitons in every 1,000 boxes at ${Math.round(p * 100)}%, by size. ` + counts.map((v, k) => `Size ${k + 1}: ${short(v)}`).join(", ") + ".");
+  const wide = w / SHOWN, y = v => h - m.b - v / top * (h - m.t - m.b);
+  counts.forEach((v, k) => {
+    const x = k * wide, tall = Math.max(y(0) - y(v), 2);
+    s.add("rect", { x: x + wide * 0.1, y: y(0) - tall, width: wide * 0.8, height: tall, rx: Math.min(6, tall / 2), fill: INK });
+    s.add("circle", { cx: x + wide / 2, cy: y(dots[k]), r: Math.min(9, wide * 0.16), fill: "#fff", stroke: INK, "stroke-width": 3 });
+    s.add("text", { x: x + wide / 2, y: Math.min(y(v), y(dots[k]) - 9) - 10, "text-anchor": "middle", class: "t", "font-size": w < 560 ? 15 : 20 }, short(v));
+    s.add("text", { x: x + wide / 2, y: h - m.b + 26, "text-anchor": "middle", "font-size": 16 }, k + 1);
+  });
+  s.add("text", { x: wide * 0.1, y: h - 8, "font-size": 16, "font-weight": 700 }, "Balls in the soliton");
+  $("many").replaceChildren(s);
+  $("manyPout").textContent = $("manyP").value + "%";
+  const all = many.counts.reduce((a, b) => a + b, 0), bigger = many.counts.slice(SHOWN).reduce((a, b) => a + b, 0);
+  $("manySays").textContent = `This row has ${whole(all)} solitons. ` + (bigger ? `${whole(bigger)} of them ${bigger === 1 ? "is" : "are"} bigger than ${SHOWN}, so ${bigger === 1 ? "it isn’t" : "they aren’t"} in the picture. ` : "") + `The longest has ${plural(many.counts.length, "ball")}.`;
+  $("manyTable").innerHTML = table(`Solitons in every 1,000 boxes at ${$("manyP").value}%`, ["Size", "This row", "Formula"],
+    counts.map((v, k) => [k + 1, one(v), one(dots[k])]));
+}
+$("manyP").addEventListener("input", () => manyCount(false));
+$("manyNew").addEventListener("click", () => manyCount(true));
+
 /* ---------- Numbers in the text and tables ---------- */
 
 const NUMBERS = {
@@ -957,8 +1185,11 @@ function layout() {
   toyDraw();
   crashLayout(); crashDraw();
   hillDraw(false); growthDraw(); collapseDraw();
+  pickDraw(); manyDraw();
 }
 toyReset();
+pickStart([...START, ...Array(PICK - START.length).fill(0)]);
+manyCount(true);
 layout();
 heroUpdate(true);
 
