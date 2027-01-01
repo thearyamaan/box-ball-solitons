@@ -4,6 +4,7 @@ If each of n boxes starts with a ball with probability p, how long is the longes
 simulations it grows like log n when p is below 50%, like √n at exactly 50%, and in step with n
 above 50%. Below 50%, the number of solitons of every size also matches the known formula: at 30%,
 every 1,000 boxes hold about 154 solitons of size 1, 36 of size 2, 12 of size 3 and 5 of size 4.
+Clumping the same number of balls together makes the longest soliton grow faster, at the rate theory gives.
 
 **Try it:** [an interactive version](https://thearyamaan.github.io/box-ball-solitons/) in your browser.
 
@@ -45,6 +46,25 @@ every soliton, round 2 one for every soliton of size 2 or more, and so on.
 Counted that way on 100 random rows of 100,000 boxes, sizes 1 to 4 agree with Ferrari and
 Gabrielli's formula to within 0.2%. The rare large sizes are the least certain.
 
+## What if neighbouring boxes are linked?
+
+<img src="figures/graph5_linked.png" width="620" alt="Average longest soliton against number of boxes, for three amounts of clumping with 30% balls">
+
+Let the chance of a ball be a after a ball and b after an empty box. From the second ball on, each extra
+ball the carrier holds is then a / (1 − b) times as likely, instead of p / (1 − p).
+[The notebook](experiments.ipynb) has the working, which was saved before any linked row was measured.
+
+With 30% balls in every row, each tenfold longer row adds:
+
+| a | Predicted | Measured |
+|---|---|---|
+| 0.3 (not linked) | 2.72 | 2.74 ± 0.05 |
+| 0.6 | 7.13 | 7.09 ± 0.14 |
+| 0.8 | 17.24 | 17.26 ± 0.28 |
+
+The number after ± is the standard error. Two rows can have the same number of balls and very different
+solitons, because what matters is how the balls are arranged.
+
 ## Run it
 
 ```bash
@@ -59,13 +79,14 @@ carrier's biggest load really is the longest soliton, and that the list of sizes
 
 ## Limits
 
-These are known results checked by simulation, not new ones. They cover one kind of random
-start, where every box is filled independently with the same probability.
+These are known results checked by simulation, not new ones. They cover two kinds of random start:
+every box filled independently, and boxes linked only to the one before. The linked rows were measured
+at 30% balls only.
 
 ## Papers
 
 - Levine, Lyu and Pike, [Double jump phase transition in a soliton cellular automaton](https://lionellevine.github.io/box-ball.pdf). It proves the three kinds of growth, and its Lemma 2.2 is the shortcut used here.
-- Ferrari and Gabrielli, [BBS invariant measures with independent soliton components](https://arxiv.org/abs/1812.02437). The formula for the number of solitons of each size.
+- Ferrari and Gabrielli, [BBS invariant measures with independent soliton components](https://arxiv.org/abs/1812.02437). The formula for the number of solitons of each size. It covers linked starts too.
 - Mucciconi, Sasada, Sasamoto and Suda, [Relationships between two linearizations of the box-ball system](https://www.cambridge.org/core/journals/forum-of-mathematics-sigma/article/relationships-between-two-linearizations-of-the-boxball-system-kerovkirillovreschetikhin-bijection-and-slot-configuration/24D773C52EF01F6C1A4954BA9EA23CE4)
 - Imamura, Mucciconi, Sasamoto and Scrimshaw, [Skew column RSK dynamics and the box-ball system](https://arxiv.org/abs/2606.17525)
 - Croydon, Kato, Sasada and Tsujimoto, [Dynamics of the box-ball system with random initial conditions via Pitman's transformation](https://arxiv.org/abs/1806.02147)
