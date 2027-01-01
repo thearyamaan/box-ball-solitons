@@ -191,6 +191,15 @@ svg .t { font-family: var(--title); }
 /* How many of each size */
 .many { display: grid; gap: 36px clamp(32px, 5vw, 80px); grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); margin-top: clamp(36px, 5vw, 72px); align-items: center; }
 .many > div { display: grid; gap: 14px; }
+.many > div p { margin: 0; }
+
+/* Same balls, different row */
+.twin { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; margin: clamp(28px, 4vw, 56px) 0 26px; }
+.twin h3 { margin: 0; }
+.twin div div { margin-top: 12px; }
+.twin .top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; margin: 0; max-width: none; }
+.twin b { font: 400 clamp(1.7rem, 1.3rem + 1.4vw, 2.6rem)/1 var(--title); font-variant-numeric: tabular-nums; margin-left: 0.25em; }
+.steer { display: grid; gap: 14px clamp(24px, 4vw, 64px); grid-template-columns: minmax(0, 1.4fr) auto; align-items: center; }
 
 details { margin-top: 18px; }
 summary { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; list-style: none; }
@@ -220,7 +229,8 @@ footer a { display: inline-block; padding-block: 12px; }
   .lab, .curve, .many { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
-  .play, .pair, .worlds, .bars, .end, .deck { grid-template-columns: minmax(0, 1fr); }
+  .play, .pair, .worlds, .bars, .end, .deck, .steer { grid-template-columns: minmax(0, 1fr); }
+  .steer .btn { justify-self: start; }
   .boxes { grid-template-columns: repeat(10, minmax(0, 1fr)); }
   .boxes button { height: 48px; }
   .boxes button.ghost { display: none; }
@@ -448,13 +458,50 @@ footer a { display: inline-block; padding-block: 12px; }
   </div>
 </section>
 
+<section aria-labelledby="h-same">
+  <div class="wrap">
+    <div class="pair">
+      <h2 id="h-same">Same balls, different row</h2>
+      <div>
+        <p>Until now, every box was filled without looking at its neighbours. Now make a ball more likely straight after another ball, so that the balls bunch together.</p>
+        <p>Both rows below have 60 boxes and exactly 18 balls. The top row has no pattern. You choose how much the bottom row bunches.</p>
+      </div>
+    </div>
+    <div class="twin">
+      <div><p class="top"><strong>No pattern</strong><span>Longest soliton:<b id="evenNum"></b></span></p><div id="evenRow"></div></div>
+      <div><p class="top"><strong>Bunched</strong><span>Longest soliton:<b id="bunchNum"></b></span></p><div id="bunchRow"></div></div>
+    </div>
+    <div class="steer">
+      <label class="slider"><span>Chance of a ball straight after a ball <output id="bunchAout">60%</output></span>
+        <input id="bunchA" type="range" min="30" max="80" value="60" step="1"></label>
+      <button class="btn" id="bunchNew" type="button">New random rows</button>
+    </div>
+    <p class="note" id="bunchSays" role="status"></p>
+    <div class="many">
+      <figure>
+        <div id="bunch"></div>
+        <figcaption class="note">The labels are the chance of a ball straight after a ball. All the rows have about 30% balls, so the 30% line has no bunching. Dots are averages over 200 random rows. How steep each line is comes from theory. Only its height is set to match the dots.</figcaption>
+      </figure>
+      <div>
+        <h3>In longer rows, the gap grows</h3>
+        <p id="bunchAdds"></p>
+        <p>Think of the shop queue again. Customers who arrive together make a longer queue than the same customers spread through the day.</p>
+        <p><strong>Both rows have the same number of balls. What changes the solitons is how the balls are arranged.</strong></p>
+      </div>
+    </div>
+    <details><summary>See the numbers</summary><div id="bunchTable"></div>
+      <p>Call the chance of a ball a after a ball and b after an empty box. From the second ball on, each extra ball the carrier holds is r = a ÷ (1 − b) times as likely. A row ten times longer then adds log(10) ÷ log(1/r) balls. With no pattern, a and b are both p, which gives p ÷ (1 − p) again. The working was saved before any bunched row was measured.</p></details>
+  </div>
+</section>
+
 <section aria-labelledby="h-is">
   <div class="wrap">
     <h2 id="h-is">What this is and isn’t</h2>
     <div class="end">
       <div>
-        <p>These are known results, checked by simulation. They are not new. Lionel Levine, Hanbaek Lyu and John Pike proved the three kinds of growth, and the shortcut is Lemma 2.2 in their paper. The formula for how many solitons there are of each size is Ferrari and Gabrielli’s.</p>
-        <p>Everything here is for one kind of random start: every box is filled independently, with the same chance.</p>
+        <p>These are known results, checked by simulation. They are not new. Lionel Levine, Hanbaek Lyu and John Pike proved the three kinds of growth, and the shortcut is Lemma 2.2 in their paper. The formula for how many solitons there are of each size is Ferrari and Gabrielli’s, and their paper covers bunched rows too.</p>
+        <p>Almost everything here is for one kind of random start: every box is filled independently, with the same chance. Only “Same balls, different row” is different. There, the chance depends on the box just before, and the rows were measured at 30% balls only.</p>
+        <p>The log n rule below 50% is also <a href="https://github.com/thearyamaan/box-ball-solitons/blob/main/experiments.ipynb">proved in the notebook</a>, at the end.</p>
         <p>The averages come from a notebook you can run yourself. The code, the tests and the notebook are <a href="https://github.com/thearyamaan/box-ball-solitons">on GitHub</a>.</p>
       </div>
       <div>
@@ -581,6 +628,30 @@ function expectedCounts(p, largest = 50) {
   }
   return counts;
 }
+
+/* When neighbours are linked, the chance of a ball is a after a ball and b after an empty box. This b keeps the share of balls. */
+const afterEmpty = (a, share) => share * (1 - a) / (1 - share);
+
+/* A linked row with exactly `balls` balls, one box for each number in `luck` (from 0 to 1).
+   chance[i][k][last] is the chance that boxes i, i + 1, ... hold exactly k balls when box i - 1 was `last`.
+   Filling each box with that in mind gives linked_row() from boxball.py, kept only when the count is right. */
+function linkedRow(a, balls, luck) {
+  const n = luck.length, share = balls / n, next = [afterEmpty(a, share), a];
+  const chance = Array.from({ length: n + 1 }, () => Array.from({ length: balls + 1 }, () => [0, 0]));
+  const withBall = (i, k, p) => (k > 0 ? p * chance[i + 1][k - 1][1] : 0);
+  chance[n][0] = [1, 1];
+  for (let i = n - 1; i >= 0; i--)
+    for (let k = 0; k <= balls; k++)
+      chance[i][k] = next.map(p => withBall(i, k, p) + (1 - p) * chance[i + 1][k][0]);
+  const row = [];
+  let left = balls;
+  for (let i = 0; i < n; i++) {
+    const p = i === 0 ? share : next[row[i - 1]], ball = withBall(i, left, p);
+    row.push(luck[i] * (ball + (1 - p) * chance[i + 1][left][0]) < ball ? 1 : 0);
+    left -= row[i];
+  }
+  return row;
+}
 </script>
 
 <script id="data">
@@ -600,6 +671,12 @@ const HEIGHTS = {
   10000: [0.50, 0.59, 0.72, 0.91, 1.24, 1.79, 2.47, 3.34, 4.24],
   100000: [0.52, 0.60, 0.73, 0.92, 1.28, 1.76, 2.48, 3.36, 4.24],
 };
+const LINKED = { // 30% balls; the key is the chance of a ball straight after a ball
+  30: { 1000: [6.5, 0.1], 10000: [9.4, 0.1], 100000: [12.1, 0.1], 1000000: [14.7, 0.1] },
+  60: { 1000: [14.4, 0.3], 10000: [21.1, 0.3], 100000: [28.1, 0.3], 1000000: [35.7, 0.3] },
+  80: { 1000: [27.5, 0.6], 10000: [45.9, 0.7], 100000: [62.2, 0.7], 1000000: [79.6, 0.6] },
+};
+const LINKED_ADDED = { 30: [2.74, 0.05], 60: [7.09, 0.14], 80: [17.26, 0.28] }; // measured, for each row ten times longer
 const ADDED_AT_30 = 2.7;
 
 /* predicted() from the notebook */
@@ -608,6 +685,11 @@ function predicted(n, p) {
   if (p === 0.5) return Math.sqrt(Math.PI * n / 2);
   const r = p / (1 - p);
   return Math.log(n * p * (1 - r) * (1 / r - 1)) / Math.log(1 / r);
+}
+
+/* What a row ten times longer adds to the longest soliton, when a ball follows a ball with chance a */
+function addedByTen(a, share) {
+  return Math.log(10) / Math.log((1 - afterEmpty(a, share)) / a);
 }
 </script>
 
@@ -1155,6 +1237,69 @@ function manyDraw() {
 $("manyP").addEventListener("input", () => manyCount(false));
 $("manyNew").addEventListener("click", () => manyCount(true));
 
+/* ---------- Same balls, different row ---------- */
+
+const TWIN = 60, TWIN_BALLS = 18, FULL = TWIN_BALLS / TWIN;
+const twin = { luck: [] };
+
+/* Both rows use the same luck, so at 30% they are the same row, and the slider bunches it up. */
+function twinDraw(fresh) {
+  if (fresh || !twin.luck.length) twin.luck = Array.from({ length: TWIN }, Math.random);
+  const percent = $("bunchA").value, a = percent / 100;
+  const even = linkedRow(FULL, TWIN_BALLS, twin.luck), bunched = linkedRow(a, TWIN_BALLS, twin.luck);
+  const top = longest(even), low = longest(bunched);
+  rowDraw($("evenRow"), even, "Row with no pattern");
+  rowDraw($("bunchRow"), bunched, "Bunched row");
+  $("evenNum").textContent = top;
+  $("bunchNum").textContent = low;
+  $("bunchAout").textContent = percent + "%";
+  $("bunchSays").textContent = a === FULL ? "At 30% a ball doesn’t care about the box before it, so there is no bunching and the two rows are the same."
+    : low > top ? `With the same 18 balls, bunching takes the longest soliton from ${top} to ${low}.`
+    : (low === top ? `Both longest solitons have ${plural(low, "ball")} this time. ` : `This time the bunched row’s longest soliton is the smaller one, ${low} against ${top}. `) + "In a row this short, luck matters too. Try a few more.";
+  $("bunchAdds").textContent = `With no pattern, a row ten times longer adds about ${one(addedByTen(FULL, FULL))} balls to the longest soliton. ` +
+    (a === FULL ? "Move the slider to see what bunching does." : `At ${percent}%, it adds about ${one(addedByTen(a, FULL))}.`);
+}
+
+function rowDraw(place, row, name) {
+  const w = place.clientWidth, across = w < 900 ? TWIN / 2 : TWIN, cell = w / across, sizes = solitonSizes(row);
+  const s = svg(w, Math.ceil(row.length / across) * cell, `${name}: ${row.length} boxes, ${row.filter(Boolean).length} balls. Soliton sizes: ${solitons(row).join(", ")}.`);
+  row.forEach((box, i) => {
+    const x = (i % across) * cell, y = Math.floor(i / across) * cell;
+    s.add("rect", { x: x + cell * 0.05, y: y + cell * 0.05, width: cell * 0.9, height: cell * 0.9, rx: cell * 0.08, fill: BOX });
+    if (box) s.add("circle", { cx: x + cell / 2, cy: y + cell / 2, r: cell * 0.38, fill: colour(sizes[i]) });
+  });
+  place.replaceChildren(s);
+}
+
+function bunchDraw() {
+  const w = $("bunch").clientWidth, small = w < 560, h = small ? 440 : 500, m = { l: 40, r: small ? 22 : 74, t: 44, b: 58 };
+  const lengths = Object.keys(LINKED[30]).map(Number);
+  const x = n => m.l + 34 + (Math.log10(n) - 3) / 3 * (w - m.l - m.r - 34), y = v => h - m.b - v / 90 * (h - m.t - m.b);
+  const s = svg(w, h, "Average longest soliton against the number of boxes, with 30% balls in every row. From 1,000 to 1,000,000 boxes: " +
+    Object.keys(LINKED).map(a => `${a === "30" ? "with no pattern" : `at ${a}%`} it goes from ${one(LINKED[a][1000][0])} to ${one(LINKED[a][1000000][0])}`).join(", ") + ".");
+  for (let v = 0; v <= 80; v += 20) {
+    s.add("line", { x1: m.l, x2: w - m.r, y1: y(v), y2: y(v), stroke: BOX, "stroke-width": 2 });
+    s.add("text", { x: m.l - 10, y: y(v) + 5, "text-anchor": "end", "font-size": small ? 15 : 16 }, v);
+  }
+  for (const n of lengths) s.add("text", { x: x(n), y: h - m.b + 24, "text-anchor": small && n === 1000000 ? "end" : "middle", ...(small && n === 1000000 ? { dx: 20 } : {}), "font-size": small ? 14 : 16 }, whole(n));
+  s.add("text", { x: m.l, y: h - 8, "font-size": 16, "font-weight": 700 }, "Number of boxes");
+  s.add("text", { x: 0, y: 16, "font-size": 16, "font-weight": 700 }, "Average longest soliton, in balls");
+  for (const a in LINKED) {
+    const means = lengths.map(n => LINKED[a][n][0]), middle = means.reduce((p, q) => p + q) / means.length;
+    const line = n => middle + addedByTen(a / 100, FULL) * (Math.log10(n) - 4.5);
+    s.add("path", { d: `M${x(1000)} ${y(line(1000))}L${x(1e6)} ${y(line(1e6))}`, fill: "none", stroke: INK, "stroke-width": 3, "stroke-linecap": "round" });
+    s.add("text", small ? { x: x(1e6) + 18, y: y(line(1e6)) - (a === "30" ? 15 : 35), "text-anchor": "end", class: "t", "font-size": 18 }
+      : { x: w - m.r + 18, y: y(line(1e6)) + 6, class: "t", "font-size": 18 }, a + "%");
+    lengths.forEach((n, i) => {
+      s.add("circle", { cx: x(n), cy: y(means[i]), r: 8, fill: INK });
+      s.add("text", { x: x(n), y: y(means[i]) + (a === "30" ? 28 : -15), "text-anchor": "middle", "font-size": small ? 14 : 16, "font-weight": 700 }, one(means[i]));
+    });
+  }
+  $("bunch").replaceChildren(s);
+}
+$("bunchA").addEventListener("input", () => twinDraw(false));
+$("bunchNew").addEventListener("click", () => twinDraw(true));
+
 /* ---------- Numbers in the text and tables ---------- */
 
 const NUMBERS = {
@@ -1178,6 +1323,12 @@ $("closeTable").innerHTML = table("Average longest soliton ± standard error, 20
   table("Longest soliton ÷ √n, 1,000 rows each. The columns are the number of boxes.", ["(2p − 1) × √n", "1,000", "10,000", "100,000"],
   GAPS.map((g, i) => [String(g).replace("-", "−"), ...[1000, 10000, 100000].map(n => HEIGHTS[n][i].toFixed(2))]), true);
 
+const two = n => n.toFixed(2);
+$("bunchTable").innerHTML = table("Average longest soliton ± standard error, 200 rows each. The columns are the chance of a ball straight after a ball.", ["Boxes", "30%", "60%", "80%"],
+  [1000, 10000, 100000, 1000000].map(n => [whole(n), ...[30, 60, 80].map(a => withError(LINKED[a][n]))]), true) +
+  table("Balls added by a row ten times longer", ["Chance", "Predicted", "Measured"],
+  [30, 60, 80].map(a => [a + "%", two(addedByTen(a / 100, FULL)), LINKED_ADDED[a].map(two).join(" ± ")]), true);
+
 /* ---------- Start, and redraw when the width changes ---------- */
 
 function layout() {
@@ -1186,6 +1337,7 @@ function layout() {
   crashLayout(); crashDraw();
   hillDraw(false); growthDraw(); collapseDraw();
   pickDraw(); manyDraw();
+  twinDraw(false); bunchDraw();
 }
 toyReset();
 pickStart([...START, ...Array(PICK - START.length).fill(0)]);
