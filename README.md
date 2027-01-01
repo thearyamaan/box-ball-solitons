@@ -27,6 +27,8 @@ is a random walk with a floor at 0. Below 50% it keeps falling back to 0, and ea
 height is harder to reach by a constant factor, which gives log n. At 50% it wanders, and
 reaches about 1.25√n. Above 50% it climbs by 2p − 1 per box, which gives (2p − 1)n.
 
+[The notebook](experiments.ipynb) ends with a full proof of the log n part.
+
 ## How close to 50% counts as 50%?
 
 <img src="figures/graph3_one_curve.png" width="620" alt="Longest soliton divided by root n, against (2p − 1) times root n, for three row lengths">
@@ -79,7 +81,7 @@ carrier's biggest load really is the longest soliton, and that the list of sizes
 
 ## Limits
 
-These are known results checked by simulation, not new ones. They cover two kinds of random start:
+These are known results, checked by simulation, and the log n growth is also proved. None of them is new. They cover two kinds of random start:
 every box filled independently, and boxes linked only to the one before. The linked rows were measured
 at 30% balls only.
 
