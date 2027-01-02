@@ -256,7 +256,7 @@ footer a { display: inline-block; padding-block: 12px; }
   <p class="score"><b id="heroNum">0</b><span><span id="heroWord">balls</span> in the longest soliton of this row</span></p>
   <canvas id="hero" role="img" aria-label="Boxes and balls"></canvas>
   <div class="play">
-    <label class="slider"><span>Chance of a ball <output id="heroPout">35%</output></span>
+    <label class="slider" for="heroP"><span>Chance of a ball <output id="heroPout">35%</output></span>
       <input id="heroP" type="range" min="10" max="60" value="35" step="1"></label>
     <button class="btn" id="heroNew" type="button">New random row</button>
     <div class="key">
@@ -315,7 +315,7 @@ footer a { display: inline-block; padding-block: 12px; }
         <button class="btn soft" id="cBack" type="button">Back</button>
         <button class="btn soft" id="cNext" type="button">Next step</button>
       </div>
-      <label class="slider"><span class="sr">Step</span>
+      <label class="slider" for="cStep"><span class="sr">Step</span>
         <input id="cStep" type="range" min="0" max="20" value="0" step="1"></label>
       <output id="cOut">Step 0 of 20</output>
     </div>
@@ -368,9 +368,9 @@ footer a { display: inline-block; padding-block: 12px; }
       </figure>
       <div class="live">
         <h3>Run it live</h3>
-        <label class="slider"><span>Chance of a ball <output id="liveP">50%</output></span>
+        <label class="slider" for="livePin"><span>Chance of a ball <output id="liveP">50%</output></span>
           <input id="livePin" type="range" min="5" max="95" value="50" step="1"></label>
-        <label class="slider"><span>Boxes <output id="liveN">1,000,000</output></span>
+        <label class="slider" for="liveNin"><span>Boxes <output id="liveN">1,000,000</output></span>
           <input id="liveNin" type="range" min="0" max="9" value="9" step="1"></label>
         <button class="btn" id="liveGo" type="button">Run it</button>
         <div><b id="liveNum" aria-hidden="true"></b>
@@ -448,7 +448,7 @@ footer a { display: inline-block; padding-block: 12px; }
         <figcaption class="note">Solitons in every 1,000 boxes. This is one random row, so the bars wobble a little around the dots. The rarer the size, the more they wobble.</figcaption>
       </figure>
       <div>
-        <label class="slider"><span>Chance of a ball <output id="manyPout">30%</output></span>
+        <label class="slider" for="manyP"><span>Chance of a ball <output id="manyPout">30%</output></span>
           <input id="manyP" type="range" min="10" max="45" value="30" step="1"></label>
         <button class="btn" id="manyNew" type="button">New random row</button>
         <p id="manySays"></p>
@@ -472,7 +472,7 @@ footer a { display: inline-block; padding-block: 12px; }
       <div><p class="top"><strong>Bunched</strong><span>Longest soliton:<b id="bunchNum"></b></span></p><div id="bunchRow"></div></div>
     </div>
     <div class="steer">
-      <label class="slider"><span>Chance of a ball straight after a ball <output id="bunchAout">60%</output></span>
+      <label class="slider" for="bunchA"><span>Chance of a ball straight after a ball <output id="bunchAout">60%</output></span>
         <input id="bunchA" type="range" min="30" max="80" value="60" step="1"></label>
       <button class="btn" id="bunchNew" type="button">New random rows</button>
     </div>
